@@ -16,8 +16,27 @@ export const ROOT_DIR = path.resolve(CORE_DIR, '..');
 export const RUNTIME_DIR = path.join(CORE_DIR, 'runtime');
 export const STYLES_DIR = path.join(CORE_DIR, 'styles');
 export const USER_DIR = path.join(ROOT_DIR, 'user');
-export const CONFIG_FILE = path.join(USER_DIR, 'config.json');
 export const PACKAGE_FILE = path.join(ROOT_DIR, 'package.json');
+
+export function resolveConfigFilePath({
+  rootDir = ROOT_DIR,
+  env = process.env,
+  homeDir = os.homedir()
+} = {}) {
+  const pluginDataEnv = String(env?.QUOTA_BAR_PLUGIN_DATA || '').trim();
+  if (pluginDataEnv && !pluginDataEnv.includes('${')) {
+    return path.join(pluginDataEnv, 'config.json');
+  }
+  const normRoot = rootDir.replace(/\\/g, '/');
+  if (/\/\.gemini\/config\/plugins\/[^/]+$/i.test(normRoot)) {
+    const pluginDirName = path.basename(rootDir);
+    const geminiBase = String(env?.ANTIGRAVITY_GEMINI_DIR || '').trim() || path.join(homeDir, '.gemini');
+    return path.join(geminiBase, 'antigravity', 'plugin_data', pluginDirName, 'config.json');
+  }
+  return path.join(rootDir, 'user', 'config.json');
+}
+
+export const CONFIG_FILE = resolveConfigFilePath();
 
 export const VALID_QUOTA_STYLES = new Set(['segments', 'bar', 'rings', 'gauge', 'dots', 'compact']);
 export const VALID_QUOTA_OTHER_STYLES = new Set(['lines', 'text', 'segments', 'rings', 'rows', 'hidden']);
@@ -234,14 +253,22 @@ export function parseDaemonCliArgs(argv = []) {
 }
 
 export function createBundleController({ cliChannel = null } = {}) {
-  const pkg = readJsonSafe(PACKAGE_FILE, { version: '0.0.1' });
+  const pkg = readJsonSafe(PACKAGE_FILE, { version: '0.0.2' });
   const daemonBootId = crypto.randomBytes(6).toString('hex');
   let cachedVersionSig = '';
-  let cachedPatchVersion = pkg.version || '0.0.1';
+  let cachedPatchVersion = pkg.version || '0.0.2';
   let cachedInjectScript = '';
   let activeConfig = Object.assign({}, DEFAULT_USER_CONFIG);
 
+  function readEffectiveUserConfig() {
+    const cfgPath = resolveConfigFilePath();
+    if (fs.existsSync(cfgPath)) return readJsonSafe(cfgPath, {});
+    const fallbackCfg = path.join(USER_DIR, 'config.json');
+    return fs.existsSync(fallbackCfg) ? readJsonSafe(fallbackCfg, {}) : {};
+  }
+
   function rebuildBundleIfNeeded() {
+    const cfgPath = resolveConfigFilePath();
     const styleFiles = fs.existsSync(STYLES_DIR)
       ? fs.readdirSync(STYLES_DIR).filter((n) => n.endsWith('.css')).sort().map((n) => path.join(STYLES_DIR, n))
       : [];
@@ -250,14 +277,14 @@ export function createBundleController({ cliChannel = null } = {}) {
       : [];
 
     const sigParts = [
-      `cfg:${getFileMtimeKey(CONFIG_FILE)}`,
+      `cfg:${getFileMtimeKey(cfgPath)}`,
       ...styleFiles.map((f) => `css:${path.basename(f)}:${getFileMtimeKey(f)}`),
       ...runtimeFiles.map((f) => `js:${path.basename(f)}:${getFileMtimeKey(f)}`)
     ];
     const nextSig = sigParts.join('|');
     if (nextSig === cachedVersionSig && cachedInjectScript) return false;
 
-    const userCfg = readJsonSafe(CONFIG_FILE, {});
+    const userCfg = readEffectiveUserConfig();
     const normalized = sanitizeConfigPatch(userCfg, DEFAULT_USER_CONFIG);
     const channel = cliChannel || normalized.channel || 'auto';
     const snapshotPath = resolveUsageMonitorSnapshotPath(normalized);
@@ -277,11 +304,11 @@ export function createBundleController({ cliChannel = null } = {}) {
 
     cachedVersionSig = nextSig;
     const sigHash = crypto.createHash('sha1').update(nextSig).digest('hex').slice(0, 8);
-    cachedPatchVersion = `${pkg.version || '0.0.1'}-${coreHash}-${sigHash}`;
+    cachedPatchVersion = `${pkg.version || '0.0.2'}-${coreHash}-${sigHash}`;
 
     const bootPayload = {
       version: cachedPatchVersion,
-      displayVersion: pkg.version || '0.0.1',
+      displayVersion: pkg.version || '0.0.2',
       coreHash,
       daemonBootId,
       platform: process.platform,
@@ -304,10 +331,11 @@ export function createBundleController({ cliChannel = null } = {}) {
 
   function updateUserConfig(patch) {
     try {
-      fs.mkdirSync(USER_DIR, { recursive: true });
-      const current = readJsonSafe(CONFIG_FILE, {});
+      const cfgPath = resolveConfigFilePath();
+      fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
+      const current = readEffectiveUserConfig();
       const next = sanitizeConfigPatch(patch, current);
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(next, null, 2) + '\n', 'utf8');
+      fs.writeFileSync(cfgPath, JSON.stringify(next, null, 2) + '\n', 'utf8');
       cachedVersionSig = '';
       rebuildBundleIfNeeded();
       return { ok: true, config: next };

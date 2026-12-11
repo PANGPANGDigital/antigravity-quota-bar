@@ -6,8 +6,8 @@
   if (window.top !== window) return;
   if (!boot || typeof boot !== 'object') return;
 
-  const PATCH_VERSION = boot.version || '0.0.1';
-  const DISPLAY_VERSION = boot.displayVersion || String(PATCH_VERSION).split('-')[0] || '0.0.1';
+  const PATCH_VERSION = boot.version || '0.0.2';
+  const DISPLAY_VERSION = boot.displayVersion || String(PATCH_VERSION).split('-')[0] || '0.0.2';
   const ENABLED = boot.enabled !== false;
   const CSS_TEXT = boot.cssText || '';
 

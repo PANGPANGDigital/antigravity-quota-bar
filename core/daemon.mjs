@@ -58,6 +58,26 @@ export async function startDaemon() {
   trimDaemonLogsIfNeeded(cliOpts.runOnce);
   bundleCtrl.rebuildBundleIfNeeded();
 
+  if (!cliOpts.runOnce && process.env.QUOTA_BAR_MCP_SUPERVISED === '1' && process.stdin) {
+    let stdinBuf = '';
+    const handleDispose = () => {
+      stopSyncLoop();
+      void cdpManager.disposeAll().finally(() => {
+        activePidLock?.release?.();
+        process.exit(0);
+      });
+    };
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', (chunk) => {
+      stdinBuf += chunk;
+      if (stdinBuf.includes('SHUTDOWN_DISPOSE')) {
+        handleDispose();
+      }
+    });
+    process.stdin.on('end', handleDispose);
+    process.stdin.resume();
+  }
+
   const { activeConfig, cachedPatchVersion } = bundleCtrl.getState();
   console.log(
     `[Antigravity Quota Bar] Started (${cachedPatchVersion}) | style=${activeConfig.quotaStyle}/${activeConfig.quotaOtherStyle} | source=${activeConfig.quotaSource} | lang=${activeConfig.language}`

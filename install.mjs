@@ -30,6 +30,7 @@ import {
 } from './core/installer/service.mjs';
 import {
   DEFAULT_USER_CONFIG,
+  resolveConfigFilePath,
   resolveUsageMonitorSnapshotPath,
   readUsageMonitorQuotaSnapshot,
   sanitizeConfigPatch
@@ -50,9 +51,15 @@ function getArg(flag, fallback = null) {
   return fallback;
 }
 
+function resolvePluginInstallDir() {
+  return path.join(os.homedir(), '.gemini', 'config', 'plugins', 'antigravity-quota-bar');
+}
+
 function resolveDefaultTargetDir() {
-  const installed = path.join(os.homedir(), '.gemini', 'antigravity', SERVICE_IDS.installDirName);
-  if (fs.existsSync(path.join(installed, 'core', 'daemon.mjs'))) return installed;
+  const pluginDir = resolvePluginInstallDir();
+  if (fs.existsSync(path.join(pluginDir, 'core', 'daemon.mjs'))) return pluginDir;
+  const legacyDir = path.join(os.homedir(), '.gemini', 'antigravity', SERVICE_IDS.installDirName);
+  if (fs.existsSync(path.join(legacyDir, 'core', 'daemon.mjs'))) return legacyDir;
   return __dirname;
 }
 
@@ -72,21 +79,25 @@ async function runDoctor() {
   const env = await detectEnvironment(channel);
   const integrity = verifyCoreIntegrity(targetDir);
   const live = await inspectLiveWindow(env);
-  const cfgPath = path.join(targetDir, 'user', 'config.json');
-  const userCfg = fs.existsSync(cfgPath)
-    ? sanitizeConfigPatch(JSON.parse(stripUtf8Bom(fs.readFileSync(cfgPath, 'utf8'))), DEFAULT_USER_CONFIG)
+  const cfgPath = resolveConfigFilePath({ rootDir: targetDir });
+  const fallbackCfgPath = path.join(targetDir, 'user', 'config.json');
+  const activeCfgPath = fs.existsSync(cfgPath) ? cfgPath : fallbackCfgPath;
+  const userCfg = fs.existsSync(activeCfgPath)
+    ? sanitizeConfigPatch(JSON.parse(stripUtf8Bom(fs.readFileSync(activeCfgPath, 'utf8'))), DEFAULT_USER_CONFIG)
     : DEFAULT_USER_CONFIG;
   const umPath = resolveUsageMonitorSnapshotPath(userCfg);
   const umSnap = readUsageMonitorQuotaSnapshot(umPath);
 
   const daemonPids = findRunningDaemonPids({
     excludePids: [process.pid],
-    extraPatterns: ['antigravity-quota-daemon.mjs', 'quota-bar']
+    extraPatterns: ['antigravity-quota-daemon.mjs', 'quota-bar', 'antigravity-quota-bar']
   });
   const cdpMissingFlag = !live.reachable && env.cdpStatus === 'missing_opt_in_flag';
 
   const report = {
     ok: Boolean(env.nodeMinOk && integrity.ok && !cdpMissingFlag && daemonPids.length <= 1),
+    pluginDir: targetDir,
+    configFile: activeCfgPath,
     node: { version: env.nodeVer, execPath: process.execPath },
     daemon: { runningCount: daemonPids.length, pids: daemonPids },
     antigravity: {
@@ -119,7 +130,8 @@ async function runDoctor() {
 async function runInstall() {
   const channel = getArg('--channel', 'auto');
   const syncUser = hasFlag('--sync-user');
-  const defaultTarget = path.join(os.homedir(), '.gemini', 'antigravity', SERVICE_IDS.installDirName);
+  const withService = hasFlag('--with-service');
+  const defaultTarget = resolvePluginInstallDir();
   const targetDir = path.resolve(getArg('--target-dir', defaultTarget));
 
   const env = await detectEnvironment(channel);
@@ -153,6 +165,13 @@ async function runInstall() {
     fs.rmSync(targetCore, { recursive: true, force: true });
     copyDirRecursive(srcCore, targetCore);
 
+    for (const subDir of ['assets', 'skills']) {
+      const srcSub = path.join(__dirname, subDir);
+      if (fs.existsSync(srcSub)) {
+        copyDirRecursive(srcSub, path.join(targetDir, subDir));
+      }
+    }
+
     fs.mkdirSync(targetUser, { recursive: true });
     for (const item of fs.readdirSync(srcUser)) {
       const s = path.join(srcUser, item);
@@ -160,29 +179,39 @@ async function runInstall() {
       if (syncUser || !fs.existsSync(d)) fs.copyFileSync(s, d);
     }
 
-    for (const f of ['package.json', 'install.mjs', 'README.md', 'SKILL.md', 'LICENSE']) {
+    for (const f of ['package.json', 'plugin.json', 'mcp_config.json', 'install.mjs', 'README.md', 'SKILL.md', 'LICENSE']) {
       const s = path.join(__dirname, f);
       if (fs.existsSync(s)) fs.copyFileSync(s, path.join(targetDir, f));
     }
   }
 
-  const userConfigPath = path.join(targetUser, 'config.json');
-  const existingCfg = fs.existsSync(userConfigPath)
-    ? JSON.parse(stripUtf8Bom(fs.readFileSync(userConfigPath, 'utf8')))
+  const activeCfgPath = resolveConfigFilePath({ rootDir: targetDir });
+  const seedCfgPath = path.join(targetUser, 'config.json');
+  const existingCfg = fs.existsSync(activeCfgPath)
+    ? JSON.parse(stripUtf8Bom(fs.readFileSync(activeCfgPath, 'utf8')))
+    : fs.existsSync(seedCfgPath)
+    ? JSON.parse(stripUtf8Bom(fs.readFileSync(seedCfgPath, 'utf8')))
     : {};
   const finalCfg = sanitizeConfigPatch({ ...(channel !== 'auto' ? { channel } : {}) }, existingCfg);
-  fs.writeFileSync(userConfigPath, JSON.stringify(finalCfg, null, 2) + '\n', 'utf8');
-
-  const wrapperDaemon = path.join(targetDir, SERVICE_IDS.wrapperFileName);
-  const realDaemonUrl = pathToFileURL(path.join(targetCore, 'daemon.mjs')).href;
-  fs.writeFileSync(
-    wrapperDaemon,
-    `#!/usr/bin/env node\nimport { startDaemon } from ${JSON.stringify(realDaemonUrl)};\nawait startDaemon();\n`,
-    'utf8'
-  );
+  fs.mkdirSync(path.dirname(activeCfgPath), { recursive: true });
+  fs.writeFileSync(activeCfgPath, JSON.stringify(finalCfg, null, 2) + '\n', 'utf8');
 
   const argvResults = ensureArgvRemoteDebugging(channel);
-  const serviceInfo = registerSystemService(targetDir, wrapperDaemon);
+  let serviceInfo = { mode: 'native-plugin-mcp', managedBy: 'antigravity-plugins' };
+
+  if (withService) {
+    const wrapperDaemon = path.join(targetDir, SERVICE_IDS.wrapperFileName);
+    const realDaemonUrl = pathToFileURL(path.join(targetCore, 'daemon.mjs')).href;
+    fs.writeFileSync(
+      wrapperDaemon,
+      `#!/usr/bin/env node\nimport { startDaemon } from ${JSON.stringify(realDaemonUrl)};\nawait startDaemon();\n`,
+      'utf8'
+    );
+    serviceInfo = registerSystemService(targetDir, wrapperDaemon);
+  } else {
+    // Clean up legacy LaunchAgent/service if switching from standalone daemon to native plugin mode
+    uninstallSystemService(targetDir);
+  }
 
   const daemonPath = path.join(targetCore, 'daemon.mjs');
   spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', daemonPath, '--once'], {
@@ -195,7 +224,9 @@ async function runInstall() {
     JSON.stringify(
       {
         ok: true,
+        mode: withService ? 'system-service' : 'native-plugin',
         targetDir,
+        configFile: activeCfgPath,
         service: serviceInfo,
         argvResults,
         cdpStatus: live.reachable ? 'ready' : env.cdpStatus,
@@ -245,27 +276,33 @@ async function runRelaunch() {
 
 async function runUninstall() {
   const targetDir = path.resolve(getArg('--target-dir', resolveDefaultTargetDir()));
+  const keepFiles = hasFlag('--keep-files');
   stopActiveSystemService();
   stopRunningDaemonProcesses();
   uninstallSystemService(targetDir);
 
-  const cfgPath = path.join(targetDir, 'user', 'config.json');
-  if (fs.existsSync(cfgPath)) {
-    const cfg = JSON.parse(stripUtf8Bom(fs.readFileSync(cfgPath, 'utf8')));
+  const cfgPath = resolveConfigFilePath({ rootDir: targetDir });
+  const targetCfg = fs.existsSync(cfgPath) ? cfgPath : path.join(targetDir, 'user', 'config.json');
+  if (fs.existsSync(targetCfg)) {
+    const cfg = JSON.parse(stripUtf8Bom(fs.readFileSync(targetCfg, 'utf8')));
     cfg.enabled = false;
-    fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+    fs.writeFileSync(targetCfg, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
     const daemonPath = path.join(targetDir, 'core', 'daemon.mjs');
     if (fs.existsSync(daemonPath)) {
       spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', daemonPath, '--once'], { stdio: 'ignore' });
     }
   }
-  console.log(JSON.stringify({ ok: true, uninstalledService: SERVICE_IDS.macLabel, targetDir }, null, 2));
+  if (!keepFiles && path.resolve(targetDir) !== path.resolve(__dirname) && fs.existsSync(targetDir)) {
+    fs.rmSync(targetDir, { recursive: true, force: true });
+  }
+  console.log(JSON.stringify({ ok: true, targetDir, filesRemoved: !keepFiles && path.resolve(targetDir) !== path.resolve(__dirname) }, null, 2));
 }
 
 async function runUpdate() {
   const checkOnly = hasFlag('--check');
   const refArg = getArg('--ref', null);
   const channel = getArg('--channel', 'auto');
+  const withService = hasFlag('--with-service');
   const targetDir = path.resolve(getArg('--target-dir', resolveDefaultTargetDir()));
 
   const checkRes = await checkForUpdates({ targetDir });
@@ -286,14 +323,20 @@ async function runUpdate() {
     process.exit(1);
   }
 
-  const wrapperDaemon = path.join(targetDir, SERVICE_IDS.wrapperFileName);
-  const realDaemonUrl = pathToFileURL(path.join(targetDir, 'core', 'daemon.mjs')).href;
-  fs.writeFileSync(
-    wrapperDaemon,
-    `#!/usr/bin/env node\nimport { startDaemon } from ${JSON.stringify(realDaemonUrl)};\nawait startDaemon();\n`,
-    'utf8'
-  );
-  const serviceInfo = registerSystemService(targetDir, wrapperDaemon);
+  let serviceInfo = { mode: 'native-plugin-mcp' };
+  if (withService || fs.existsSync(path.join(targetDir, SERVICE_IDS.wrapperFileName))) {
+    const wrapperDaemon = path.join(targetDir, SERVICE_IDS.wrapperFileName);
+    const realDaemonUrl = pathToFileURL(path.join(targetDir, 'core', 'daemon.mjs')).href;
+    fs.writeFileSync(
+      wrapperDaemon,
+      `#!/usr/bin/env node\nimport { startDaemon } from ${JSON.stringify(realDaemonUrl)};\nawait startDaemon();\n`,
+      'utf8'
+    );
+    serviceInfo = registerSystemService(targetDir, wrapperDaemon);
+  } else {
+    // Stop old daemon so MCP supervisor respawns the updated core/daemon.mjs
+    stopRunningDaemonProcesses();
+  }
   const daemonPath = path.join(targetDir, 'core', 'daemon.mjs');
   spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', daemonPath, '--once'], {
     stdio: 'ignore',
@@ -306,6 +349,7 @@ async function runUpdate() {
 }
 
 async function runRollback() {
+  const withService = hasFlag('--with-service');
   const targetDir = path.resolve(getArg('--target-dir', resolveDefaultTargetDir()));
   const targetCore = path.join(targetDir, 'core');
   const targetPrev = path.join(targetDir, 'core.prev');
@@ -318,14 +362,17 @@ async function runRollback() {
   fs.rmSync(targetCore, { recursive: true, force: true });
   copyDirRecursive(targetPrev, targetCore);
 
-  const wrapperDaemon = path.join(targetDir, SERVICE_IDS.wrapperFileName);
-  const realDaemonUrl = pathToFileURL(path.join(targetCore, 'daemon.mjs')).href;
-  fs.writeFileSync(
-    wrapperDaemon,
-    `#!/usr/bin/env node\nimport { startDaemon } from ${JSON.stringify(realDaemonUrl)};\nawait startDaemon();\n`,
-    'utf8'
-  );
-  const serviceInfo = registerSystemService(targetDir, wrapperDaemon);
+  let serviceInfo = { mode: 'native-plugin-mcp' };
+  if (withService || fs.existsSync(path.join(targetDir, SERVICE_IDS.wrapperFileName))) {
+    const wrapperDaemon = path.join(targetDir, SERVICE_IDS.wrapperFileName);
+    const realDaemonUrl = pathToFileURL(path.join(targetCore, 'daemon.mjs')).href;
+    fs.writeFileSync(
+      wrapperDaemon,
+      `#!/usr/bin/env node\nimport { startDaemon } from ${JSON.stringify(realDaemonUrl)};\nawait startDaemon();\n`,
+      'utf8'
+    );
+    serviceInfo = registerSystemService(targetDir, wrapperDaemon);
+  }
   console.log(JSON.stringify({ ok: true, rolledBackFrom: targetPrev, targetDir, service: serviceInfo }, null, 2));
 }
 

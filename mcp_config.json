@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "quota_bar_host": {
+      "command": "node",
+      "args": [
+        "--disable-warning=ExperimentalWarning",
+        "${PLUGIN_ROOT}/core/mcp-entry.mjs"
+      ],
+      "env": {
+        "QUOTA_BAR_PLUGIN_DATA": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

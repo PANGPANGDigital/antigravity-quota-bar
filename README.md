@@ -1,8 +1,12 @@
 <div align="center">
 
+<p>
+  <img src="assets/logo.svg" alt="Quota Bar Logo" width="72" />
+</p>
+
 <h1>antigravity-quota-bar</h1>
 
-<p><strong>Google Antigravity 轻量级侧栏模型额度显示插件</strong></p>
+<p><strong>Google Antigravity 原生插件形态的轻量级侧栏模型额度显示插件</strong></p>
 
 <p>
   <a href="#核心特性">核心特性</a> ·
@@ -14,7 +18,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/static/v1?label=version&message=v0.0.1&color=2B7FFF&labelColor=363636" alt="version v0.0.1">
+  <img src="https://img.shields.io/static/v1?label=version&message=v0.0.2&color=2B7FFF&labelColor=363636" alt="version v0.0.2">
   <img src="https://img.shields.io/static/v1?label=Node.js&message=%3E%3D%2022.13.0&color=339933&labelColor=363636" alt="Node.js >= 22.13.0">
   <img src="https://img.shields.io/static/v1?label=platform&message=macOS%20%C2%B7%20Linux%20%C2%B7%20Windows&color=4B5563&labelColor=363636" alt="macOS · Linux · Windows">
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=license&message=MIT&color=10B981&labelColor=363636" alt="MIT License"></a>
@@ -51,20 +55,19 @@
 
 > 请读取 `https://github.com/PANGPANGDigital/antigravity-quota-bar` 仓库中的 `SKILL.md`，按照指引在本地帮我安装并校验 `antigravity-quota-bar`。
 
-### 方式二：命令行安装
+### 方式二：命令行安装（标准 Antigravity 插件目录）
 
 ```bash
-git clone https://github.com/PANGPANGDigital/antigravity-quota-bar.git
-cd antigravity-quota-bar
-node install.mjs install
-node --disable-warning=ExperimentalWarning install.mjs doctor
+git clone https://github.com/PANGPANGDigital/antigravity-quota-bar.git ~/.gemini/config/plugins/antigravity-quota-bar
+node ~/.gemini/config/plugins/antigravity-quota-bar/install.mjs install
+node --disable-warning=ExperimentalWarning ~/.gemini/config/plugins/antigravity-quota-bar/install.mjs doctor
 ```
 
-默认部署到 `~/.gemini/antigravity/quota-bar` 并注册系统后台自启服务（macOS `LaunchAgent`: `com.antigravity.quota-bar`）。
+安装后即可在 Antigravity 的 **「插件（Plugins）」** 界面中直接看到 **Quota Bar**（支持页面内一键启用、禁用与卸载；通过零工具开销的 MCP 宿主保活入口管理后台进程，**零系统级 `LaunchAgent` 残留**）。
 
 > 若 `doctor` 返回 `cdpStatus: "missing_opt_in_flag"`（Antigravity 启动时未携带 `--remote-debugging-port=0`），执行一次重启接力即可生效：
 > ```bash
-> node ~/.gemini/antigravity/quota-bar/install.mjs relaunch
+> node ~/.gemini/config/plugins/antigravity-quota-bar/install.mjs relaunch
 > ```
 
 ---
@@ -110,7 +113,7 @@ node ~/.gemini/antigravity/quota-bar/install.mjs rollback
 
 ## 配置说明
 
-配置文件位于部署目录下的 `user/config.json`（默认 `~/.gemini/antigravity/quota-bar/user/config.json`），修改后守护进程会自动热重载：
+配置文件位于 Antigravity 插件数据目录 `~/.gemini/antigravity/plugin_data/antigravity-quota-bar/config.json`（修改后守护进程自动热重载，且不会污染仓库目录）：
 
 ```json
 {
@@ -140,13 +143,13 @@ node ~/.gemini/antigravity/quota-bar/install.mjs rollback
 
 | 命令 | 用途 |
 | :--- | :--- |
-| `node install.mjs install [--channel auto\|stable\|insiders] [--sync-user]` | 部署至 `~/.gemini/antigravity/quota-bar` 并启动自启服务 |
+| `node install.mjs install [--channel auto\|stable\|insiders] [--sync-user] [--with-service]` | 部署至 `~/.gemini/config/plugins/antigravity-quota-bar` 并完成 CDP 就绪配置 |
 | `node --disable-warning=ExperimentalWarning install.mjs doctor` | 诊断 Node、守护进程、CDP 端口、`usage-monitor` 快照与挂载状态 |
 | `node --disable-warning=ExperimentalWarning install.mjs verify` | 单次注入并校验页面挂载状态 |
 | `node install.mjs relaunch [--force]` | 携带 `--remote-debugging-port=0` 重启 Antigravity 并完成注入 |
 | `node install.mjs update [--check] [--ref <branch\|tag>]` | 检查或应用 GitHub 远端 SHA-256 校验更新 |
 | `node install.mjs rollback` | 从 `core.prev/` 回滚至上一个版本 |
-| `node install.mjs uninstall` | 停止服务、清理开机自启并从当前页面移除挂载元素 |
+| `node install.mjs uninstall` | 停止进程、清理页面挂载元素并移除插件目录 |
 | `npm run check && npm test` | 校验全部脚本语法并运行单元测试 |
 
 ---

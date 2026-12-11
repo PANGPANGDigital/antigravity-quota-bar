@@ -937,7 +937,7 @@
             ? '等待数据'
             : 'waiting';
         const age = activeSnapshot ? formatSourceAge(activeSnapshot.fetchedAtMs, isZh) : '';
-        const verStr = 'v' + (typeof DISPLAY_VERSION !== 'undefined' ? DISPLAY_VERSION : '0.0.1');
+        const verStr = 'v' + (typeof DISPLAY_VERSION !== 'undefined' ? DISPLAY_VERSION : '0.0.2');
         const upd = updateState.checked;
         const hasUpd = Boolean(upd && upd.ok && (upd.updateAvailable || upd.canSyncMain));
         let updLabel = isZh ? '检查更新' : 'Update';

@@ -26,10 +26,10 @@ function readPackageMeta(baseDir) {
     const pkgPath = path.join(baseDir, 'package.json');
     if (fs.existsSync(pkgPath)) {
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-      return { name: pkg.name || 'antigravity-quota-bar', version: pkg.version || '0.0.1' };
+      return { name: pkg.name || 'antigravity-quota-bar', version: pkg.version || '0.0.2' };
     }
   } catch {}
-  return { name: 'antigravity-quota-bar', version: '0.0.1' };
+  return { name: 'antigravity-quota-bar', version: '0.0.2' };
 }
 
 export function buildManifest(baseDir) {

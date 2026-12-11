@@ -16,7 +16,17 @@ export const UPDATE_REPO = Object.freeze({
 });
 
 const SAFE_REL_PATH_RE = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,180}$/;
-const TOP_LEVEL_SYNC_FILES = ['package.json', 'install.mjs', 'README.md', 'SKILL.md', 'LICENSE'];
+const TOP_LEVEL_SYNC_FILES = [
+  'package.json',
+  'plugin.json',
+  'mcp_config.json',
+  'install.mjs',
+  'README.md',
+  'SKILL.md',
+  'LICENSE',
+  'assets/logo.svg',
+  'skills/antigravity-quota-bar/SKILL.md'
+];
 
 export function buildRawGitHubUrl(relPath, ref = UPDATE_REPO.branch) {
   const cleanRef = String(ref || UPDATE_REPO.branch).trim();
@@ -53,7 +63,7 @@ export function readInstalledManifest(targetDir = ROOT_DIR) {
   const manifestPath = path.join(targetDir, 'core', 'manifest.json');
   const pkgPath = path.join(targetDir, 'package.json');
   let manifest = null;
-  let version = '0.0.1';
+  let version = '0.0.2';
   try {
     if (fs.existsSync(manifestPath)) {
       manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -280,8 +290,10 @@ export async function applyPluginUpdate({
     for (const topFile of TOP_LEVEL_SYNC_FILES) {
       try {
         const buf = await fetchBuffer(buildRawGitHubUrl(topFile, cleanRef), { timeoutMs: 10000 });
-        if (topFile === 'package.json') JSON.parse(buf.toString('utf8'));
-        fs.writeFileSync(path.join(stageTop, topFile), buf);
+        if (topFile.endsWith('.json')) JSON.parse(buf.toString('utf8'));
+        const dstTop = path.join(stageTop, topFile);
+        fs.mkdirSync(path.dirname(dstTop), { recursive: true });
+        fs.writeFileSync(dstTop, buf);
       } catch {}
     }
 
@@ -301,15 +313,17 @@ export async function applyPluginUpdate({
     for (const topFile of TOP_LEVEL_SYNC_FILES) {
       const stagedTopFile = path.join(stageTop, topFile);
       if (fs.existsSync(stagedTopFile)) {
-        fs.copyFileSync(stagedTopFile, path.join(targetDir, topFile));
-      } else if (topFile === 'package.json') {
-        const localPkgPath = path.join(targetDir, 'package.json');
-        if (fs.existsSync(localPkgPath) && typeof remoteManifest.version === 'string' && remoteManifest.version) {
+        const dstPath = path.join(targetDir, topFile);
+        fs.mkdirSync(path.dirname(dstPath), { recursive: true });
+        fs.copyFileSync(stagedTopFile, dstPath);
+      } else if (topFile === 'package.json' || topFile === 'plugin.json') {
+        const localJsonPath = path.join(targetDir, topFile);
+        if (fs.existsSync(localJsonPath) && typeof remoteManifest.version === 'string' && remoteManifest.version) {
           try {
-            const parsedPkg = JSON.parse(fs.readFileSync(localPkgPath, 'utf8'));
-            if (parsedPkg && typeof parsedPkg === 'object') {
-              parsedPkg.version = remoteManifest.version;
-              fs.writeFileSync(localPkgPath, JSON.stringify(parsedPkg, null, 2) + '\n', 'utf8');
+            const parsed = JSON.parse(fs.readFileSync(localJsonPath, 'utf8'));
+            if (parsed && typeof parsed === 'object') {
+              parsed.version = remoteManifest.version;
+              fs.writeFileSync(localJsonPath, JSON.stringify(parsed, null, 2) + '\n', 'utf8');
             }
           } catch {}
         }
@@ -321,29 +335,33 @@ export async function applyPluginUpdate({
     const newVersion = String(remoteManifest.version || installed.version);
 
     if (scheduleRestart) {
-      const installScript = path.join(targetDir, 'install.mjs');
-      if (fs.existsSync(installScript)) {
-        setTimeout(() => {
-          let logFd = null;
-          try {
-            try { logFd = fs.openSync(path.join(targetDir, 'last-update.log'), 'w'); } catch { logFd = null; }
-            const child = spawn(
-              process.execPath,
-              ['--disable-warning=ExperimentalWarning', installScript, 'install', '--target-dir', targetDir, '--from-updater'],
-              {
-                detached: true,
-                stdio: logFd !== null ? ['ignore', logFd, logFd] : 'ignore',
-                windowsHide: true,
-                env: Object.assign({}, process.env, { AGQ_FROM_DAEMON_UPDATER: '1' })
+      if (process.env.QUOTA_BAR_MCP_SUPERVISED === '1') {
+        setTimeout(() => process.exit(0), 350);
+      } else {
+        const installScript = path.join(targetDir, 'install.mjs');
+        if (fs.existsSync(installScript)) {
+          setTimeout(() => {
+            let logFd = null;
+            try {
+              try { logFd = fs.openSync(path.join(targetDir, 'last-update.log'), 'w'); } catch { logFd = null; }
+              const child = spawn(
+                process.execPath,
+                ['--disable-warning=ExperimentalWarning', installScript, 'install', '--target-dir', targetDir, '--from-updater'],
+                {
+                  detached: true,
+                  stdio: logFd !== null ? ['ignore', logFd, logFd] : 'ignore',
+                  windowsHide: true,
+                  env: Object.assign({}, process.env, { AGQ_FROM_DAEMON_UPDATER: '1' })
+                }
+              );
+              child.unref();
+            } catch {} finally {
+              if (logFd !== null) {
+                try { fs.closeSync(logFd); } catch {}
               }
-            );
-            child.unref();
-          } catch {} finally {
-            if (logFd !== null) {
-              try { fs.closeSync(logFd); } catch {}
             }
-          }
-        }, 350);
+          }, 350);
+        }
       }
     }
 

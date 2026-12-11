@@ -111,6 +111,17 @@ export function createCdpManager({ bundleCtrl, runOnce = false, getPidLock = () 
     attachedTargets.clear();
   }
 
+  async function disposeAll() {
+    const tasks = [];
+    for (const entry of attachedTargets.values()) {
+      if (entry.hostConfirmed && typeof entry.dispose === 'function') {
+        tasks.push(entry.dispose().catch(() => {}));
+      }
+    }
+    await Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 1200))]);
+    closeAll();
+  }
+
   function attachTarget(target, endpoint) {
     if (!target?.id || !target?.webSocketDebuggerUrl) return Promise.resolve(false);
     if (attachedTargets.has(target.id) || attachingTargets.has(target.id)) return Promise.resolve(false);
@@ -195,6 +206,29 @@ export function createCdpManager({ bundleCtrl, runOnce = false, getPidLock = () 
           const payload = JSON.stringify(snap).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
           await send('Runtime.evaluate', {
             expression: `if (typeof window.__agq_on_usage_monitor_snapshot === 'function') { window.__agq_on_usage_monitor_snapshot(${payload}); }`,
+            returnByValue: false
+          });
+        };
+
+        const dispose = async () => {
+          if (!hostConfirmed || ws.readyState !== WebSocket.OPEN) return;
+          if (evalScriptId) {
+            await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: evalScriptId });
+            evalScriptId = null;
+          }
+          await send('Runtime.evaluate', {
+            expression: `(() => {
+              if (Array.isArray(window.__agq_cleanup_fns)) {
+                for (const fn of window.__agq_cleanup_fns.splice(0)) {
+                  try { if (typeof fn === 'function') fn(); } catch {}
+                }
+              }
+              for (const id of ['agq-quota-style', 'agq-quota', 'agq-quota-popover']) {
+                document.getElementById(id)?.remove();
+              }
+              window.__agq_body_ready = false;
+              window.__agq_patch_version = null;
+            })()`,
             returnByValue: false
           });
         };
@@ -336,6 +370,7 @@ export function createCdpManager({ bundleCtrl, runOnce = false, getPidLock = () 
           endpoint,
           hostConfirmed: false,
           inject,
+          dispose,
           updateNewDocScript,
           checkAndInject,
           pushUsageMonitorSnapshot
@@ -421,6 +456,7 @@ export function createCdpManager({ bundleCtrl, runOnce = false, getPidLock = () 
   return {
     sync,
     closeAll,
+    disposeAll,
     getNextSyncDelayMs: () => (attachedTargets.size > 0 ? 3000 : 2000)
   };
 }

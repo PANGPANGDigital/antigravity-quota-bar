@@ -1,6 +1,6 @@
 {
   "name": "antigravity-quota-bar",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Standalone sidebar model quota widget for Google Antigravity with 6x6 Ink styles, hover style-switcher popover, and dual-source (usage-monitor + native cloudCodeService) sync.",
   "type": "module",
   "license": "MIT",

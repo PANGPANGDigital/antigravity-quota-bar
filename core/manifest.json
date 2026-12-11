@@ -1,27 +1,27 @@
 {
   "name": "antigravity-quota-bar",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "minNodeVersion": "22.13.0",
   "files": {
     "daemon.mjs": {
-      "sha256": "2ccb5ad7bbfbb133a16d62c8af43dfe7d718822188f62b8b4e86ac1d212921c2",
-      "bytes": 2352
+      "sha256": "e6c1cb7db318458c8ac006dc9ba02de0d5316a8b181904500f635d3034de796b",
+      "bytes": 2926
     },
     "daemon/cdp-bridge.mjs": {
-      "sha256": "80baaf2083712739ea33e1e669fa0b4a17232ba566513ec35f2c301de306a40b",
-      "bytes": 16881
+      "sha256": "b55ed3a454299296ffb792ba86bdb62b6e76353497d0e052468a12708d1a4a2a",
+      "bytes": 18201
     },
     "daemon/cdp-relaunch.mjs": {
       "sha256": "645c0a22f6f590618f77bc034d4a7990dd2c8511c0f9ab761d12af91ffe377c8",
       "bytes": 7258
     },
     "daemon/paths.mjs": {
-      "sha256": "0a34264f128ebdd01884cb644b597c75a81e88dc66f0394ef5f02cd0dcae9c2f",
-      "bytes": 12824
+      "sha256": "3f6a9ff32e123b33438f2942bbdbb0d6ec4a6c450aac45ba83c1795a94ccb457",
+      "bytes": 13917
     },
     "daemon/updater.mjs": {
-      "sha256": "6bd48b96ce1b97968aa34a0fc9ddca4454f55def49925facc77a6501d0b58ad9",
-      "bytes": 13493
+      "sha256": "ef8e160cd35f8fc7f29c056ef0168ab62dec546c6582f65de3fa4e242aab435a",
+      "bytes": 13989
     },
     "installer/cdp-launch.mjs": {
       "sha256": "f874a24be63ffd24dbf901efd6dcc5f7e40da60546022a80518fe45918860266",
@@ -32,15 +32,19 @@
       "bytes": 9593
     },
     "installer/manifest.mjs": {
-      "sha256": "adb77daeb0a66b52710d013233507975b7f1adec67d400a24ab89caa1383a5c4",
+      "sha256": "51afaf59f73090b3ff00d11ceaa3ca483992d502d4ad620ddadd0c5274e9a76a",
       "bytes": 2970
     },
     "installer/service.mjs": {
       "sha256": "36c08b7cfdb17b8f963d647d15fdce7b6dcd76b7836b837e89f6559ee0aca89a",
       "bytes": 9347
     },
+    "mcp-entry.mjs": {
+      "sha256": "0ef3a0986cb3b33887596978f438e12e2dce35f57829874660a95f1772418ab3",
+      "bytes": 7420
+    },
     "runtime/00-head.js": {
-      "sha256": "5755b1eeaade1297594f9da972a4f384dc4ac9c0ee10ed369b46847468de8d18",
+      "sha256": "db804b7e2d765f4cb0c769d4b6ce640509baf8b1eb97b4fa0faf7dbba97db3a3",
       "bytes": 1614
     },
     "runtime/30-model-probe.js": {
@@ -48,7 +52,7 @@
       "bytes": 3020
     },
     "runtime/55-quota-ui.js": {
-      "sha256": "fd43f9d2d5f0f43d16b42290a6121f0e9ff7f8c7a8ce31f2b6282c23f1a7c606",
+      "sha256": "7e5611d2c189cfbb84c62040b2bee13bc925a6a3ea8872e38bd8fac90597e00f",
       "bytes": 60712
     },
     "runtime/90-tail.js": {

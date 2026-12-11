@@ -8,9 +8,14 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import {
   sanitizeConfigPatch,
+  resolveConfigFilePath,
   convertUsageMonitorQuotaToGroups,
   readUsageMonitorQuotaSnapshot
 } from '../core/daemon/paths.mjs';
+import {
+  handleMcpJsonRpcMessage,
+  readPluginVersion
+} from '../core/mcp-entry.mjs';
 import {
   compareSemver,
   diffManifestFiles,
@@ -598,4 +603,29 @@ test('updater checks version/manifest diffs and applies SHA-256 verified updates
   assert.equal(preservedCfg.quotaStyle, 'gauge', 'user/config.json must stay untouched during update');
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test('MCP supervisor handles zero-tool JSON-RPC handshake and resolves plugin_data config path', () => {
+  const initRes = handleMcpJsonRpcMessage(
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } },
+    readPluginVersion()
+  );
+  assert.equal(initRes.result.protocolVersion, '2025-03-26');
+  assert.equal(initRes.result.serverInfo.name, 'quota-bar-host');
+  assert.equal(initRes.result.serverInfo.version, '0.0.2');
+
+  const toolsRes = handleMcpJsonRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  assert.deepEqual(toolsRes.result.tools, []);
+
+  assert.equal(handleMcpJsonRpcMessage({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
+
+  const pluginCfgPath = resolveConfigFilePath({
+    rootDir: '/Users/demo/.gemini/config/plugins/antigravity-quota-bar',
+    env: {},
+    homeDir: '/Users/demo'
+  });
+  assert.equal(
+    pluginCfgPath,
+    path.join('/Users/demo', '.gemini', 'antigravity', 'plugin_data', 'antigravity-quota-bar', 'config.json')
+  );
 });
