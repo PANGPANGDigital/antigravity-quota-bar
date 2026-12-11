@@ -1,0 +1,67 @@
+{
+  "name": "antigravity-quota-bar",
+  "version": "0.0.1",
+  "minNodeVersion": "22.13.0",
+  "files": {
+    "daemon.mjs": {
+      "sha256": "2ccb5ad7bbfbb133a16d62c8af43dfe7d718822188f62b8b4e86ac1d212921c2",
+      "bytes": 2352
+    },
+    "daemon/cdp-bridge.mjs": {
+      "sha256": "80baaf2083712739ea33e1e669fa0b4a17232ba566513ec35f2c301de306a40b",
+      "bytes": 16881
+    },
+    "daemon/cdp-relaunch.mjs": {
+      "sha256": "645c0a22f6f590618f77bc034d4a7990dd2c8511c0f9ab761d12af91ffe377c8",
+      "bytes": 7258
+    },
+    "daemon/paths.mjs": {
+      "sha256": "0a34264f128ebdd01884cb644b597c75a81e88dc66f0394ef5f02cd0dcae9c2f",
+      "bytes": 12824
+    },
+    "daemon/updater.mjs": {
+      "sha256": "d284423827de80cbbaf0dfc81796c481a2bc0359f834dbae0dcb63229af4cc60",
+      "bytes": 13481
+    },
+    "installer/cdp-launch.mjs": {
+      "sha256": "f874a24be63ffd24dbf901efd6dcc5f7e40da60546022a80518fe45918860266",
+      "bytes": 9652
+    },
+    "installer/env.mjs": {
+      "sha256": "2fda7d6ff28b8270c91d2812e4d0336e70b6d443a4344f70bf1b9e9e61bea4c7",
+      "bytes": 9593
+    },
+    "installer/manifest.mjs": {
+      "sha256": "adb77daeb0a66b52710d013233507975b7f1adec67d400a24ab89caa1383a5c4",
+      "bytes": 2970
+    },
+    "installer/service.mjs": {
+      "sha256": "36c08b7cfdb17b8f963d647d15fdce7b6dcd76b7836b837e89f6559ee0aca89a",
+      "bytes": 9347
+    },
+    "runtime/00-head.js": {
+      "sha256": "5755b1eeaade1297594f9da972a4f384dc4ac9c0ee10ed369b46847468de8d18",
+      "bytes": 1614
+    },
+    "runtime/30-model-probe.js": {
+      "sha256": "49d224aad4bac2dc95c33f187a73433b35bca29be05c68f34ada0a86d9424f21",
+      "bytes": 3020
+    },
+    "runtime/55-quota-ui.js": {
+      "sha256": "fd43f9d2d5f0f43d16b42290a6121f0e9ff7f8c7a8ce31f2b6282c23f1a7c606",
+      "bytes": 60712
+    },
+    "runtime/90-tail.js": {
+      "sha256": "f07c0359a5f73407ee23750b243075f2268681c24b646b5664f6d40515d02140",
+      "bytes": 763
+    },
+    "shared.mjs": {
+      "sha256": "273d5d4b0b4dab75390b4e5c6bb4e94aa7790f2b823449092ade893ffc23b729",
+      "bytes": 14249
+    },
+    "styles/quota.css": {
+      "sha256": "e0f3c7ecc6762b7f23717d7f4c1f9ca6f59deed4cc4721cf958d56597f7fb2d3",
+      "bytes": 15739
+    }
+  }
+}

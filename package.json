@@ -1,0 +1,22 @@
+{
+  "name": "antigravity-quota-bar",
+  "version": "0.0.1",
+  "description": "Standalone sidebar model quota widget for Google Antigravity with 6x6 Ink styles, hover style-switcher popover, and dual-source (usage-monitor + native cloudCodeService) sync.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "check": "node -e \"import('node:fs').then(fs => { import('node:child_process').then(({execFileSync}) => { const walk = d => fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes:true}).flatMap(e => e.isDirectory() ? walk(d+'/'+e.name) : (/\\.mjs$/.test(e.name) ? [d+'/'+e.name] : [])) : []; for (const f of ['install.mjs', ...walk('core'), ...walk('tests')]) execFileSync(process.execPath, ['--check', f], {stdio:'inherit'}); const rt = fs.readdirSync('core/runtime').filter(n => n.endsWith('.js')).sort().map(n => fs.readFileSync('core/runtime/'+n, 'utf8')).join('\\n'); execFileSync(process.execPath, ['--input-type=commonjs', '--check'], {input: 'const __AGQ_BOOT_PAYLOAD__ = {};\\n' + rt, stdio:['pipe','inherit','inherit']}); }); })\"",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
+    "manifest": "node install.mjs build-manifest",
+    "install-plugin": "node install.mjs install",
+    "relaunch": "node install.mjs relaunch",
+    "doctor": "node --disable-warning=ExperimentalWarning install.mjs doctor",
+    "verify": "node --disable-warning=ExperimentalWarning install.mjs verify",
+    "update": "node install.mjs update",
+    "rollback": "node install.mjs rollback",
+    "uninstall-plugin": "node install.mjs uninstall"
+  }
+}

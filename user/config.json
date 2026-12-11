@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "channel": "auto",
+  "language": "zh",
+  "quotaStyle": "segments",
+  "quotaOtherStyle": "lines",
+  "quotaSource": "hybrid",
+  "usageMonitorSnapshotPath": ""
+}

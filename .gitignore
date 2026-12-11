@@ -1,0 +1,7 @@
+node_modules/
+backups/
+core.prev/
+dist/
+.DS_Store
+*.log
+.update-stage-*
