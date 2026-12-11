@@ -160,7 +160,7 @@ async function runInstall() {
       if (syncUser || !fs.existsSync(d)) fs.copyFileSync(s, d);
     }
 
-    for (const f of ['package.json', 'install.mjs', 'README.md', 'LICENSE']) {
+    for (const f of ['package.json', 'install.mjs', 'README.md', 'SKILL.md', 'LICENSE']) {
       const s = path.join(__dirname, f);
       if (fs.existsSync(s)) fs.copyFileSync(s, path.join(targetDir, f));
     }

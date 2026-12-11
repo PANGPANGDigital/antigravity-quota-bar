@@ -16,7 +16,7 @@ export const UPDATE_REPO = Object.freeze({
 });
 
 const SAFE_REL_PATH_RE = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,180}$/;
-const TOP_LEVEL_SYNC_FILES = ['package.json', 'install.mjs', 'README.md', 'LICENSE'];
+const TOP_LEVEL_SYNC_FILES = ['package.json', 'install.mjs', 'README.md', 'SKILL.md', 'LICENSE'];
 
 export function buildRawGitHubUrl(relPath, ref = UPDATE_REPO.branch) {
   const cleanRef = String(ref || UPDATE_REPO.branch).trim();

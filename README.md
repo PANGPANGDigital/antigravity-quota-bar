@@ -6,7 +6,7 @@
 
 <p>
   <a href="#核心特性">核心特性</a> ·
-  <a href="#远程一键安装">远程一键安装</a> ·
+  <a href="#远程安装">远程安装</a> ·
   <a href="#更新与回滚机制">更新与回滚</a> ·
   <a href="#样式与交互">样式与交互</a> ·
   <a href="#配置说明">配置说明</a> ·
@@ -41,11 +41,17 @@
 
 ---
 
-## 远程一键安装
+## 远程安装
 
-> **前置要求**：**Node.js >= 22.13.0** 与 Google Antigravity（macOS / Linux / Windows）。
+> **前置要求**：**Node.js >= 22.13.0** 与 Google Antigravity（macOS / Linux / Windows），零外部 npm 依赖。
 
-### 命令行安装
+### 方式一：AI Agent 读取 Skill 一键安装（推荐）
+
+仓库根目录内置了 Agent 专用操作指南 [`SKILL.md`](SKILL.md)。安装时只需把仓库链接发给 Antigravity 或任意 AI 编程助手，让它读取 Skill 自动完成克隆、部署、CDP 状态诊断与生效校验：
+
+> 请读取 `https://github.com/PANGPANGDigital/antigravity-quota-bar` 仓库中的 `SKILL.md`，按照指引在本地帮我安装并校验 `antigravity-quota-bar`。
+
+### 方式二：命令行安装
 
 ```bash
 git clone https://github.com/PANGPANGDigital/antigravity-quota-bar.git
@@ -60,12 +66,6 @@ node --disable-warning=ExperimentalWarning install.mjs doctor
 > ```bash
 > node ~/.gemini/antigravity/quota-bar/install.mjs relaunch
 > ```
-
-### AI 一键安装提示词
-
-将下面这段话发给 Antigravity 或其他 AI 编程助手即可完成远程安装与校验：
-
-> 请克隆 `https://github.com/PANGPANGDigital/antigravity-quota-bar.git` 到临时目录，进入后执行 `node install.mjs install` 和 `node --disable-warning=ExperimentalWarning install.mjs doctor` 完成安装；若检测到缺少 CDP 调试端口则提示或执行 `relaunch`。
 
 ---
 

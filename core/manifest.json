@@ -20,8 +20,8 @@
       "bytes": 12824
     },
     "daemon/updater.mjs": {
-      "sha256": "d284423827de80cbbaf0dfc81796c481a2bc0359f834dbae0dcb63229af4cc60",
-      "bytes": 13481
+      "sha256": "6bd48b96ce1b97968aa34a0fc9ddca4454f55def49925facc77a6501d0b58ad9",
+      "bytes": 13493
     },
     "installer/cdp-launch.mjs": {
       "sha256": "f874a24be63ffd24dbf901efd6dcc5f7e40da60546022a80518fe45918860266",
