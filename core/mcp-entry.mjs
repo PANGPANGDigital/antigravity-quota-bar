@@ -138,7 +138,7 @@ export function startMcpHostSupervisor() {
     if (shuttingDown) return;
     const child = spawn(
       process.execPath,
-      ['--disable-warning=ExperimentalWarning', '--max-semi-space-size=4', DAEMON_SCRIPT],
+      ['--max-semi-space-size=4', DAEMON_SCRIPT],
       {
         cwd: ROOT_DIR,
         windowsHide: true,

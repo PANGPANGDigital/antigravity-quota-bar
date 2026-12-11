@@ -27,7 +27,7 @@ export const SERVICE_IDS = Object.freeze({
   winVbsName: 'AntigravityQuotaBarDaemon.vbs'
 });
 
-const EXTRA_PATTERNS = ['antigravity-quota-daemon.mjs', 'quota-bar'];
+const EXTRA_PATTERNS = ['antigravity-quota-daemon.mjs'];
 
 function bootoutMacLabel(uid, label) {
   try {

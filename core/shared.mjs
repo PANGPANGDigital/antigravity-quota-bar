@@ -190,7 +190,7 @@ export function inspectJsoncRootObject(raw, targetProp = 'remote-debugging-port'
 }
 
 const NON_DAEMON_NODE_FLAGS_RE = /(?:^|\s)(?:--once|--test|-e|--eval|-p|--print|-c|--check)(?:\s|=|$)/i;
-const INSTALLER_SCRIPT_RE = /(?:^|[\s"'/\\])install\.mjs(?:["'\s]|$)/i;
+const NON_DAEMON_SCRIPT_RE = /(?:^|[\s"'/\\])(?:install|mcp-entry)\.mjs(?:["'\s]|$)/i;
 const DAEMON_WRAPPER_SCRIPT_RE = /(?:^|[\s"'/\\])antigravity-quota-daemon\.mjs(?:["'\s]|$)/i;
 const SCOPED_DAEMON_SCRIPT_RE =
   /(?:^|[\s"'/\\])[^\r\n"'`]*?(?:quota-bar|antigravity-quota-bar)[^\r\n"'`]*?[/\\]daemon\.mjs(?:["'\s]|$)/i;
@@ -225,7 +225,7 @@ function isNodeCommandLine(cmdLine) {
 export function isDaemonCommandLine(cmdLine, { extraPatterns = [], allowGenericDaemonScript = false } = {}) {
   const s = String(cmdLine || '').trim();
   if (!s || !isNodeCommandLine(s)) return false;
-  if (NON_DAEMON_NODE_FLAGS_RE.test(s) || INSTALLER_SCRIPT_RE.test(s)) return false;
+  if (NON_DAEMON_NODE_FLAGS_RE.test(s) || NON_DAEMON_SCRIPT_RE.test(s)) return false;
   if (DAEMON_WRAPPER_SCRIPT_RE.test(s) || SCOPED_DAEMON_SCRIPT_RE.test(s)) return true;
   if (allowGenericDaemonScript && GENERIC_DAEMON_SCRIPT_RE.test(s)) return true;
   const lower = s.toLowerCase();

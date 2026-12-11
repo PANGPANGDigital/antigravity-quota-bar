@@ -16,6 +16,7 @@ import {
   handleMcpJsonRpcMessage,
   readPluginVersion
 } from '../core/mcp-entry.mjs';
+import { isDaemonCommandLine } from '../core/shared.mjs';
 import {
   compareSemver,
   diffManifestFiles,
@@ -627,5 +628,17 @@ test('MCP supervisor handles zero-tool JSON-RPC handshake and resolves plugin_da
   assert.equal(
     pluginCfgPath,
     path.join('/Users/demo', '.gemini', 'antigravity', 'plugin_data', 'antigravity-quota-bar', 'config.json')
+  );
+
+  // Regression: daemon PID sweep must NEVER classify parent mcp-entry.mjs as a daemon
+  assert.equal(
+    isDaemonCommandLine('node /Users/demo/.gemini/config/plugins/antigravity-quota-bar/core/mcp-entry.mjs', {
+      extraPatterns: ['antigravity-quota-daemon.mjs']
+    }),
+    false
+  );
+  assert.equal(
+    isDaemonCommandLine('node --max-semi-space-size=4 /Users/demo/.gemini/config/plugins/antigravity-quota-bar/core/daemon.mjs'),
+    true
   );
 });

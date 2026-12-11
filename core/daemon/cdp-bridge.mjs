@@ -18,7 +18,7 @@ import { createCdpRelaunchController } from './cdp-relaunch.mjs';
 import { ROOT_DIR } from './paths.mjs';
 import { checkForUpdates, applyPluginUpdate } from './updater.mjs';
 
-const DAEMON_EXTRA_PATTERNS = ['antigravity-quota-daemon.mjs', 'quota-bar'];
+const DAEMON_EXTRA_PATTERNS = ['antigravity-quota-daemon.mjs'];
 const DAEMON_PID_PREFIX = 'ag-quota-daemon-';
 
 export function acquireDaemonPidLock(cliChannel = null, runOnce = false, onShutdown = null) {
@@ -29,6 +29,7 @@ export function acquireDaemonPidLock(cliChannel = null, runOnce = false, onShutd
   const pidFile = path.join(pidDir, `${DAEMON_PID_PREFIX}${cliChannel || 'default'}.pid`);
   const scanDirs = getDaemonPidCandidateDirs({ platform: process.platform, tmpDir: pidDir });
 
+  const selfExclude = [process.pid, process.ppid].filter((p) => Number.isInteger(p) && p > 0);
   try {
     const oldPids = new Set();
     for (const dir of scanDirs) {
@@ -36,16 +37,16 @@ export function acquireDaemonPidLock(cliChannel = null, runOnce = false, onShutd
       for (const f of fs.readdirSync(dir)) {
         if (f.startsWith(DAEMON_PID_PREFIX) && f.endsWith('.pid')) {
           const p = parseInt(fs.readFileSync(path.join(dir, f), 'utf8').trim(), 10);
-          if (Number.isInteger(p) && p > 0 && p !== process.pid && isConfirmedDaemonPid(p, DAEMON_EXTRA_PATTERNS)) {
+          if (Number.isInteger(p) && p > 0 && !selfExclude.includes(p) && isConfirmedDaemonPid(p, DAEMON_EXTRA_PATTERNS, { excludePids: selfExclude })) {
             oldPids.add(p);
           }
         }
       }
     }
-    for (const p of findRunningDaemonPids({ excludePids: [process.pid], extraPatterns: DAEMON_EXTRA_PATTERNS })) {
+    for (const p of findRunningDaemonPids({ excludePids: selfExclude, extraPatterns: DAEMON_EXTRA_PATTERNS })) {
       oldPids.add(p);
     }
-    if (oldPids.size > 0) terminateDaemonPids([...oldPids], { excludePids: [process.pid] });
+    if (oldPids.size > 0) terminateDaemonPids([...oldPids], { excludePids: selfExclude });
     fs.writeFileSync(pidFile, String(process.pid), 'utf8');
   } catch {}
 

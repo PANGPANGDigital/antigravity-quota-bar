@@ -3,7 +3,6 @@
     "quota_bar_host": {
       "command": "node",
       "args": [
-        "--disable-warning=ExperimentalWarning",
         "${PLUGIN_ROOT}/core/mcp-entry.mjs"
       ],
       "env": {

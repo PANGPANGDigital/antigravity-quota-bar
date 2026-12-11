@@ -90,7 +90,7 @@ async function runDoctor() {
 
   const daemonPids = findRunningDaemonPids({
     excludePids: [process.pid],
-    extraPatterns: ['antigravity-quota-daemon.mjs', 'quota-bar', 'antigravity-quota-bar']
+    extraPatterns: ['antigravity-quota-daemon.mjs']
   });
   const cdpMissingFlag = !live.reachable && env.cdpStatus === 'missing_opt_in_flag';
 
