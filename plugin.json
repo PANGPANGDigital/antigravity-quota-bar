@@ -1,7 +1,7 @@
 {
   "name": "antigravity-quota-bar",
   "displayName": "Quota Bar",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "轻量级侧栏 5h/7d 模型额度显示插件，支持 6x6 Ink 样式悬浮切换与 usage-monitor 双源融合。",
   "logo": "assets/logo.svg",
   "repository": "https://github.com/PANGPANGDigital/antigravity-quota-bar",

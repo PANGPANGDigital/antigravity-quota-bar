@@ -63,7 +63,7 @@ export function readInstalledManifest(targetDir = ROOT_DIR) {
   const manifestPath = path.join(targetDir, 'core', 'manifest.json');
   const pkgPath = path.join(targetDir, 'package.json');
   let manifest = null;
-  let version = '0.0.2';
+  let version = '0.0.3';
   try {
     if (fs.existsSync(manifestPath)) {
       manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));

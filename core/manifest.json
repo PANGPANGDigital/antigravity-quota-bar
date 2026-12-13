@@ -1,6 +1,6 @@
 {
   "name": "antigravity-quota-bar",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "minNodeVersion": "22.13.0",
   "files": {
     "daemon.mjs": {
@@ -16,11 +16,11 @@
       "bytes": 7258
     },
     "daemon/paths.mjs": {
-      "sha256": "3f6a9ff32e123b33438f2942bbdbb0d6ec4a6c450aac45ba83c1795a94ccb457",
+      "sha256": "57a6dbca200f9f5aabc89e74ad0f5e4530b2b71514f7d3d52baf6d23af9dd0c7",
       "bytes": 13917
     },
     "daemon/updater.mjs": {
-      "sha256": "ef8e160cd35f8fc7f29c056ef0168ab62dec546c6582f65de3fa4e242aab435a",
+      "sha256": "52f9f0566a101eebdf7de32961877f801cc6ecefd935f96bfc2d88d5e2b80466",
       "bytes": 13989
     },
     "installer/cdp-launch.mjs": {
@@ -32,7 +32,7 @@
       "bytes": 9593
     },
     "installer/manifest.mjs": {
-      "sha256": "51afaf59f73090b3ff00d11ceaa3ca483992d502d4ad620ddadd0c5274e9a76a",
+      "sha256": "959bd711e092f7982f2abda88cf4557ad59f887bcf2940191ee504055420603e",
       "bytes": 2970
     },
     "installer/service.mjs": {
@@ -40,11 +40,11 @@
       "bytes": 9334
     },
     "mcp-entry.mjs": {
-      "sha256": "d6a369fe5c4cc085b0da9c246fc2c627b4474cd8f4fd91be476eecc785e0ad73",
+      "sha256": "8c00f46174defcd67d592be748ff13617bdb6b70ec38a088eab9498954933c5c",
       "bytes": 7379
     },
     "runtime/00-head.js": {
-      "sha256": "db804b7e2d765f4cb0c769d4b6ce640509baf8b1eb97b4fa0faf7dbba97db3a3",
+      "sha256": "3a13ca93cb47c7679a8d7d50a52ef25705513d51ba77e1e523e9ca009e1eadd5",
       "bytes": 1614
     },
     "runtime/30-model-probe.js": {
@@ -52,7 +52,7 @@
       "bytes": 3020
     },
     "runtime/55-quota-ui.js": {
-      "sha256": "7e5611d2c189cfbb84c62040b2bee13bc925a6a3ea8872e38bd8fac90597e00f",
+      "sha256": "59c2215f89b96c37d8d3cf5fbbef3c6f837f269b9c6adf968467f64bdbf53df7",
       "bytes": 60712
     },
     "runtime/90-tail.js": {

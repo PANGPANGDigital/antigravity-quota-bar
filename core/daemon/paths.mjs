@@ -253,10 +253,10 @@ export function parseDaemonCliArgs(argv = []) {
 }
 
 export function createBundleController({ cliChannel = null } = {}) {
-  const pkg = readJsonSafe(PACKAGE_FILE, { version: '0.0.2' });
+  const pkg = readJsonSafe(PACKAGE_FILE, { version: '0.0.3' });
   const daemonBootId = crypto.randomBytes(6).toString('hex');
   let cachedVersionSig = '';
-  let cachedPatchVersion = pkg.version || '0.0.2';
+  let cachedPatchVersion = pkg.version || '0.0.3';
   let cachedInjectScript = '';
   let activeConfig = Object.assign({}, DEFAULT_USER_CONFIG);
 
@@ -304,11 +304,11 @@ export function createBundleController({ cliChannel = null } = {}) {
 
     cachedVersionSig = nextSig;
     const sigHash = crypto.createHash('sha1').update(nextSig).digest('hex').slice(0, 8);
-    cachedPatchVersion = `${pkg.version || '0.0.2'}-${coreHash}-${sigHash}`;
+    cachedPatchVersion = `${pkg.version || '0.0.3'}-${coreHash}-${sigHash}`;
 
     const bootPayload = {
       version: cachedPatchVersion,
-      displayVersion: pkg.version || '0.0.2',
+      displayVersion: pkg.version || '0.0.3',
       coreHash,
       daemonBootId,
       platform: process.platform,

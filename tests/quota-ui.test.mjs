@@ -613,7 +613,7 @@ test('MCP supervisor handles zero-tool JSON-RPC handshake and resolves plugin_da
   );
   assert.equal(initRes.result.protocolVersion, '2025-03-26');
   assert.equal(initRes.result.serverInfo.name, 'quota-bar-host');
-  assert.equal(initRes.result.serverInfo.version, '0.0.2');
+  assert.equal(initRes.result.serverInfo.version, '0.0.3');
 
   const toolsRes = handleMcpJsonRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
   assert.deepEqual(toolsRes.result.tools, []);

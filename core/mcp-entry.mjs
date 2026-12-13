@@ -27,10 +27,10 @@ export function readPluginVersion() {
       if (typeof parsed?.version === 'string' && parsed.version.trim()) return parsed.version.trim();
     }
   } catch {}
-  return '0.0.2';
+  return '0.0.3';
 }
 
-export function handleMcpJsonRpcMessage(msg, serverVersion = '0.0.2') {
+export function handleMcpJsonRpcMessage(msg, serverVersion = '0.0.3') {
   if (!msg || typeof msg !== 'object') return null;
   if (!Object.prototype.hasOwnProperty.call(msg, 'id') || msg.id === undefined) return null;
   const id = msg.id;
